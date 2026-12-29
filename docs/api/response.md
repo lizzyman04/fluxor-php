@@ -83,6 +83,8 @@ return Response::redirect('/dashboard');
 return Response::download('/path/to/file.pdf', 'custom-name.pdf');
 ```
 
+A missing file produces a 404.
+
 ## Chaining Methods
 
 ```php

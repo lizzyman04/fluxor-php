@@ -232,3 +232,9 @@ Flow::POST()->do(function($req) {
 - JSON requests automatically get JSON error responses
 - Custom error handlers can return any valid `Response` object
 - Development mode shows full stack traces for debugging
+
+## Error Files Are Not Routes
+
+Files named after an error (`not-found.php`, `404.php`, `server-error.php`...) are used only as error handlers and cannot be opened by URL, unless they declare `Flow` handlers. They may return a `Response`, a string or an array; strings and arrays are sent with the error's status code.
+
+Unhandled exceptions are always written to the PHP error log. Details are shown only when `APP_ENV=development` and `APP_DEBUG=true`.

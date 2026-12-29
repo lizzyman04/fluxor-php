@@ -29,6 +29,12 @@ $only = $request->only(['name', 'email']);
 $except = $request->except(['password']);
 ```
 
+Route parameters are already decoded, so do not call `urldecode()` on them. An encoded slash stays `%2F`, except in catch-all parameters.
+
+`input()` and `all()` also read forms sent with `PUT`, `PATCH` or `DELETE`. Multipart forms need PHP 8.4+ for those methods.
+
+Fields can arrive as arrays (`email[]=x`). Check the type before passing a value to a database query.
+
 ### Checks
 
 ```php

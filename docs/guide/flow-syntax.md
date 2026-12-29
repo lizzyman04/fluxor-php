@@ -74,9 +74,27 @@ Flow::use(function($req) {
 ```php
 Flow::GET()->name('home')->do(fn($req) => ...);
 
-// Generate URL
+// Generate URL, from any route file
 $url = Flow::route('home');
+$url = Flow::route('users.show', ['id' => 7]);
 ```
+
+Names are read from the source of your route files, so write them as literal strings.
+
+## HEAD Requests
+
+`HEAD` is answered by the `GET` handler, without a body.
+
+## PUT, PATCH and DELETE from Forms
+
+```php
+<form method="post">
+    <?= View::csrfField() ?>
+    <?= View::method('PUT') ?>
+</form>
+```
+
+A `POST` with a `_method` field of `PUT`, `PATCH` or `DELETE` is routed as that method. Check the token with `$req->validateCsrf()`.
 
 ## Examples
 
