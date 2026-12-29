@@ -25,7 +25,7 @@ class Cleanup
             $this->removeDir($dir);
         }
 
-        foreach (['docs/index.md', 'package.json', 'package-lock.json'] as $file) {
+        foreach (['docs/index.md', 'package.json', 'package-lock.json', 'LICENSE', 'SECURITY.md'] as $file) {
             $this->removeFile($file);
         }
     }
