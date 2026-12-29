@@ -3,6 +3,7 @@
 namespace FluxorInstaller;
 
 use Composer\IO\IOInterface;
+use Composer\Package\Locker;
 
 class Setup
 {
@@ -46,7 +47,7 @@ class Setup
         ];
         $composer['description'] = $appConfig['app_name'] . ' - Fluxor PHP Framework Application';
 
-        unset($composer['scripts']['post-create-project-cmd']);
+        unset($composer['version'], $composer['scripts']['post-create-project-cmd']);
         $composer['scripts']['dev'] = "php -S localhost:{$appConfig['app_port']} -t public";
         $composer['scripts']['clear-router-cache'] = "@php vendor/bin/fluxor clear-router-cache";
 
@@ -54,8 +55,30 @@ class Setup
             unset($composer['autoload']['classmap']);
         }
 
-        file_put_contents($composerFile, json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+        $json = json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+        file_put_contents($composerFile, $json);
+        $this->updateLockHash($json);
         $this->io->write("  - composer.json updated");
+    }
+
+    /**
+     * Only project details changed, not the requirements, so the lock file is
+     * still valid. Without this, Composer reports it as out of date.
+     */
+    private function updateLockHash(string $composerJson): void
+    {
+        $lockFile = $this->projectDir . '/composer.lock';
+        if (!is_file($lockFile)) {
+            return;
+        }
+
+        $lock = preg_replace(
+            '/("content-hash": ")[0-9a-f]+/',
+            '${1}' . Locker::getContentHash($composerJson),
+            file_get_contents($lockFile),
+            1
+        );
+        file_put_contents($lockFile, $lock);
     }
 
     private function createEnvFile(array $appConfig): void
@@ -88,7 +111,7 @@ class Setup
     private function updateReadme(array $appConfig, array $features, string $docsPath): void
     {
         $docsNote = $features['docs']
-            ? "Full documentation available in the `{$docsPath}/` directory.\n."
+            ? "Full documentation available in the `{$docsPath}/` directory."
             : "Full documentation: https://lizzyman04.com/fluxor-php";
 
         $readme = "# {$appConfig['app_name']}\n\n";
