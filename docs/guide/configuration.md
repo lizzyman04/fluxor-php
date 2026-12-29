@@ -18,7 +18,11 @@ cp .env.example .env
 | `APP_PORT` | Development server port | 8000 |
 | `APP_TIMEZONE` | Timezone | UTC |
 | `APP_KEY` | Application key (auto-generated) | - |
-| `DISABLE_FLUXOR_CACHE` | Disable route cache (set to `true` in dev if needed) | - |
+| `DISABLE_FLUXOR_CACHE` | Disable the route cache (always off in development) | - |
+
+Variables set in the server environment take precedence over these files. Files are read in this order, each overriding the previous one: `.env`, `.env.local`, `.env.{APP_ENV}`.
+
+Numeric values are cast only when nothing is lost: `8000` becomes an integer, while `007` and `1.50` stay strings. Inline comments are not supported.
 
 ## Route Cache
 
@@ -30,7 +34,7 @@ To clear the route cache manually:
 composer clear-router-cache
 ```
 
-To disable caching entirely (useful when editing routes without restarting the server):
+The cache is not used when `APP_ENV=development`, so new routes work immediately. In other environments, clear it on each deploy, or disable it:
 
 ```env
 DISABLE_FLUXOR_CACHE=true

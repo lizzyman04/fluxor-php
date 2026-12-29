@@ -283,6 +283,9 @@ Flow::GET()->do(fn($req) => Response::json(['status' => 'ok']));
 - The `max_age` value reduces preflight request overhead for repeated requests
 - CORS headers are only added when the `Origin` header is present in the request
 - Invalid origins receive a 403 Forbidden response
+- Same-origin requests are never rejected, even when they carry an `Origin` header
+- With an allowlist, the response names only the requesting origin and adds `Vary: Origin`
+- Preflight requests use the policy of the route they ask about
 
 ## Security Best Practices
 
