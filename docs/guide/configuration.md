@@ -16,6 +16,8 @@ cp .env.example .env
 | `APP_ENV` | Environment (development/production/testing) | development |
 | `APP_DEBUG` | Debug mode | true |
 | `APP_PORT` | Development server port | 8000 |
+| `APP_URL` | Public URL, used for generated links | from the request |
+| `TRUSTED_PROXIES` | Reverse proxies whose `X-Forwarded-*` headers are used | - |
 | `APP_TIMEZONE` | Timezone | UTC |
 | `APP_KEY` | Application key (auto-generated) | - |
 | `DISABLE_FLUXOR_CACHE` | Disable the route cache (always off in development) | - |
@@ -111,4 +113,13 @@ Fluxor automatically detects:
 - **Base Path**: Root directory of your application
 - **Base URL**: Current URL (protocol, host, subdirectory)
 
-No configuration needed!
+In production, set `APP_URL`. The detected URL uses the `Host` header, which the client controls, so links in emails could point elsewhere.
+
+## Behind a Reverse Proxy
+
+```env
+APP_URL=https://app.example.com
+TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8
+```
+
+`getClientIp()` and `isSecure()` then use `X-Forwarded-For` and `X-Forwarded-Proto` from those proxies. Use `*` only when clients cannot reach PHP directly, since the headers can be forged.
